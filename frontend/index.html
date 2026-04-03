@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DataForge Pro — Intelligent Data Processing & Analytics Platform. Clean, transform, query, and visualize your data with AI-powered assistance.">
+<title>DataForge Pro — Intelligent Data Processing Platform</title>
+<link rel="stylesheet" href="css/main.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">DF</div>
+    <div>
+      <div class="logo-text">DataForge Pro <span class="logo-badge">v2.0</span></div>
+      <div class="logo-sub">Intelligent Data Processing Platform</div>
+    </div>
+  </div>
+  <div class="ds-info" id="ds-info">
+    <div class="ds-badge"><span class="lbl">dataset</span><span class="val" id="ds-name">—</span></div>
+    <div class="ds-badge"><span class="lbl">rows</span><span class="val" id="ds-rows">0</span></div>
+    <div class="ds-badge"><span class="lbl">cols</span><span class="val" id="ds-cols">0</span></div>
+    <div class="ds-badge"><span class="lbl">nulls</span><span class="val" id="ds-nulls" style="color:var(--amber)">0</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn sm" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn sm" onclick="exportExcel()">⬇ Excel</button>
+    <button class="btn sm" onclick="exportJSON()">⬇ JSON</button>
+    <button class="btn sm ai-btn" onclick="applyAutoClean()">⚡ Auto Clean</button>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section">Data</div>
+    <div class="nav-item active" onclick="switchPanel('ingest')" id="nav-ingest">
+      <span class="nav-icon">📥</span><span class="nav-label">Load Data</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('profile')" id="nav-profile">
+      <span class="nav-icon">🔍</span><span class="nav-label">Profile</span><span class="nav-badge" id="badge-profile">—</span>
+    </div>
+
+    <div class="nav-section">Process</div>
+    <div class="nav-item" onclick="switchPanel('clean')" id="nav-clean">
+      <span class="nav-icon">🧹</span><span class="nav-label">Clean</span><span class="nav-badge" id="badge-clean">0 ops</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('transform')" id="nav-transform">
+      <span class="nav-icon">⚙️</span><span class="nav-label">Transform</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('sql')" id="nav-sql">
+      <span class="nav-icon">💾</span><span class="nav-label">SQL Query</span>
+    </div>
+
+    <div class="nav-section">Intelligence</div>
+    <div class="nav-item ai-nav" onclick="switchPanel('ai')" id="nav-ai">
+      <span class="nav-icon">🤖</span><span class="nav-label">AI Assistant</span>
+    </div>
+
+    <div class="nav-section">Output</div>
+    <div class="nav-item" onclick="switchPanel('visualize')" id="nav-visualize">
+      <span class="nav-icon">📊</span><span class="nav-label">Visualize</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('pipeline')" id="nav-pipeline">
+      <span class="nav-icon">🔧</span><span class="nav-label">Pipeline</span><span class="nav-badge" id="badge-pipeline">0</span>
+    </div>
+
+    <div style="flex:1"></div>
+    <div style="padding:12px;border-top:1px solid var(--border)">
+      <div style="font-size:10px;color:var(--text3);font-family:var(--mono);line-height:1.8">
+        DataForge Pro v2.0<br>Production Build
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PANEL: INGEST -->
+    <div class="panel active" id="panel-ingest">
+      <div class="section-title">Load Dataset</div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Sample Datasets</div><div class="card-sub">Pre-built messy data for demo</div></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn" onclick="loadSample('employees')" style="justify-content:flex-start;gap:12px"><span>👥</span><div style="text-align:left"><div>Employees Dataset</div><div style="font-size:11px;color:var(--text3);font-family:var(--mono)">22 rows · dups · nulls · bad cases</div></div></button>
+            <button class="btn" onclick="loadSample('sales')" style="justify-content:flex-start;gap:12px"><span>📈</span><div style="text-align:left"><div>Sales Transactions</div><div style="font-size:11px;color:var(--text3);font-family:var(--mono)">20 rows · outliers · mixed formats</div></div></button>
+            <button class="btn" onclick="loadSample('survey')" style="justify-content:flex-start;gap:12px"><span>📋</span><div style="text-align:left"><div>Survey Responses</div><div style="font-size:11px;color:var(--text3);font-family:var(--mono)">16 rows · market research data</div></div></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Upload or Paste</div><div class="card-sub">CSV, Excel (.xlsx) supported</div></div></div>
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+            <div class="dz-icon">📂</div>
+            <div class="dz-text">Drop CSV or Excel file here</div>
+            <div class="dz-sub">or click to browse</div>
+          </div>
+          <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display:none" onchange="fileSelected(event)">
+          <div style="margin:10px 0;text-align:center;font-size:11px;color:var(--text3);font-family:var(--mono)">— or paste CSV below —</div>
+          <textarea id="csv-paste" rows="4" placeholder="id,name,date,salary&#10;1,Alice Smith,2023-01-15,75000"></textarea>
+          <div class="row mt8">
+            <button class="btn primary flex1" onclick="parseAndLoad()">Parse & Load →</button>
+            <button class="btn ghost" onclick="document.getElementById('csv-paste').value=''">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: PROFILE -->
+    <div class="panel" id="panel-profile">
+      <div class="section-title">Dataset Profile</div>
+      <div class="grid4" id="profile-metrics"></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Column Analysis</div>
+          <div style="display:flex;gap:6px">
+            <span class="badge blue">NUM</span><span class="badge amber">DAT</span><span class="badge teal">TXT</span><span class="badge purple">BOOL</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);font-family:var(--mono);padding:0 14px 8px;border-bottom:1px solid var(--border)">
+          <div style="min-width:130px">Column</div><div style="min-width:60px">Type</div>
+          <div style="min-width:90px;text-align:right">Null %</div><div style="min-width:80px;text-align:right">Unique</div>
+          <div style="min-width:100px;text-align:right">Min / Max</div><div style="flex:1;padding-left:14px">Distribution</div>
+          <div style="min-width:180px">Samples</div>
+        </div>
+        <div class="col-profile" id="col-profile" style="padding-top:6px"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: CLEAN -->
+    <div class="panel" id="panel-clean">
+      <div class="section-title">Data Cleaning Engine</div>
+      <div class="grid2">
+        <div class="card" style="align-self:start">
+          <div class="card-header">
+            <div class="card-title">Cleaning Operations</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn xs ai-btn" onclick="applyAutoClean()">⚡ Auto</button>
+              <button class="btn xs primary" onclick="applyCleaningOps()">Apply Selected →</button>
+            </div>
+          </div>
+          <div class="clean-ops" id="clean-ops-list"></div>
+          <div id="clean-op-config" style="margin-top:12px;display:none"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Cleaning Log</div><button class="btn xs ghost" onclick="clearLog()">Clear</button></div>
+            <div class="log-wrap" id="clean-log"><div style="color:var(--text3);font-family:var(--mono);font-size:12px">Run operations to see log...</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Before / After</div></div>
+            <div id="diff-summary" style="font-family:var(--mono);font-size:12px;color:var(--text3)">No operations applied yet.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Data Preview</div><div class="card-sub" id="preview-sub">Current working data</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn xs ghost" onclick="showOriginal()">Original</button>
+            <button class="btn xs ghost" onclick="showCleaned()">Cleaned</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:320px"><table id="preview-table"><thead id="preview-thead"></thead><tbody id="preview-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PANEL: TRANSFORM -->
+    <div class="panel" id="panel-transform">
+      <div class="section-title">Transform Operations</div>
+      <div class="grid3">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Sort</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-group"><label class="form-label">Column</label><select id="sort-col"></select></div>
+            <div class="form-group"><label class="form-label">Direction</label><select id="sort-dir"><option value="asc">Ascending ↑</option><option value="desc">Descending ↓</option></select></div>
+            <button class="btn primary" onclick="applySort()">Apply Sort →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Filter Rows</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-group"><label class="form-label">Column</label><select id="filter-col"></select></div>
+            <div class="form-group"><label class="form-label">Operator</label>
+              <select id="filter-op">
+                <option value="eq">= equals</option><option value="neq">≠ not equals</option>
+                <option value="gt">&gt;</option><option value="lt">&lt;</option>
+                <option value="gte">≥</option><option value="lte">≤</option>
+                <option value="contains">contains</option><option value="starts">starts with</option>
+                <option value="isnull">is null</option><option value="notnull">is not null</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Value</label><input type="text" id="filter-val" placeholder="enter value..."></div>
+            <button class="btn primary" onclick="applyFilter()">Apply Filter →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Select / Drop Columns</div></div>
+          <div id="col-checkboxes" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;margin-bottom:10px"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn flex1" onclick="applySelectCols()">Keep Selected →</button>
+            <button class="btn ghost" onclick="toggleAllCols()">Toggle All</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Group By / Pivot Table</div></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <div class="form-group" style="min-width:150px"><label class="form-label">Group By</label><select id="group-col"></select></div>
+          <div class="form-group" style="min-width:150px"><label class="form-label">Aggregate</label><select id="agg-col"></select></div>
+          <div class="form-group" style="min-width:130px"><label class="form-label">Function</label>
+            <select id="agg-fn"><option value="count">COUNT</option><option value="sum">SUM</option><option value="avg">AVG</option><option value="min">MIN</option><option value="max">MAX</option><option value="median">MEDIAN</option><option value="std">STD DEV</option></select>
+          </div>
+          <button class="btn primary" onclick="applyGroupBy()">Run Pivot →</button>
+          <button class="btn ghost" onclick="resetToClean()">Reset</button>
+        </div>
+        <div id="pivot-result" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Applied Transforms</div><button class="btn xs danger" onclick="resetToClean()">Reset All</button></div>
+        <div id="transform-log" style="font-family:var(--mono);font-size:12px;color:var(--text3)">No transforms applied.</div>
+      </div>
+    </div>
+
+    <!-- PANEL: SQL -->
+    <div class="panel" id="panel-sql">
+      <div class="section-title">SQL Query Engine <span class="badge teal" style="font-size:10px;margin-left:8px">DuckDB</span></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Query Editor</div><div class="card-sub" style="font-family:var(--mono)">Table: <span style="color:var(--teal)">data</span></div></div>
+        <div style="margin-bottom:10px"><div class="form-label" style="margin-bottom:6px">Presets</div><div class="sql-presets" id="sql-presets"></div></div>
+        <div class="sql-editor"><textarea class="sql-textarea" id="sql-input" rows="4" spellcheck="false">SELECT * FROM data LIMIT 10</textarea></div>
+        <div class="row mt8">
+          <button class="btn primary" onclick="runSQL()">▶ Run Query</button>
+          <button class="btn ghost" onclick="document.getElementById('sql-input').value=''">Clear</button>
+          <span id="sql-status" style="font-size:12px;font-family:var(--mono);color:var(--text3)"></span>
+        </div>
+        <div id="sql-error" style="color:var(--red);font-size:12px;font-family:var(--mono);padding:6px 0;display:none"></div>
+      </div>
+      <!-- NL2SQL -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">🤖 Ask in English</div><div class="card-sub">Natural language → SQL</div></div>
+        <div class="nl-input-wrap">
+          <input type="text" id="nl-sql-input" placeholder="e.g. Show average salary by department..." onkeydown="if(event.key==='Enter')handleNL2SQL()">
+          <button class="btn primary" onclick="handleNL2SQL()">Ask →</button>
+        </div>
+        <div id="nl-sql-output" style="margin-top:10px"></div>
+      </div>
+      <div class="card" id="sql-result-card" style="display:none">
+        <div class="card-header"><div><div class="card-title">Query Results</div><div class="card-sub" id="sql-result-info"></div></div><button class="btn xs" onclick="exportSQLResult()">⬇ Export</button></div>
+        <div class="tbl-wrap" style="max-height:400px"><table id="sql-table"><thead></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PANEL: AI -->
+    <div class="panel" id="panel-ai">
+      <div class="section-title">🤖 AI Assistant <span class="badge purple" style="font-size:10px;margin-left:8px">Gemini</span></div>
+
+      <!-- CHAT WITH DATA -->
+      <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:420px">
+        <div class="card-header">
+          <div><div class="card-title">💬 Chat with Your Data</div><div class="card-sub">Ask anything in plain English — Gemini explains</div></div>
+          <button class="btn xs ghost" onclick="clearChat()">Clear Chat</button>
+        </div>
+        <div id="ai-chat-messages" class="chat-container"></div>
+        <div class="chat-input-wrap">
+          <input type="text" id="ai-chat-input" class="chat-input" placeholder="Ask me anything about your data...  e.g. 'What should I clean first?'" onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn primary" onclick="sendChat()" style="border-radius:0 var(--r) var(--r) 0;min-width:80px">Ask →</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 0">
+          <button class="btn xs" onclick="askQuick('What is wrong with my data?')">❓ What's wrong?</button>
+          <button class="btn xs" onclick="askQuick('How should I clean this data?')">🧹 How to clean?</button>
+          <button class="btn xs" onclick="askQuick('What charts should I create?')">📊 Chart ideas</button>
+          <button class="btn xs" onclick="askQuick('Write a summary of this data for my manager')">📝 Summary</button>
+          <button class="btn xs" onclick="askQuick('What are the key insights from this data?')">💡 Key insights</button>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <!-- CLEANING SUGGESTIONS -->
+        <div class="ai-card">
+          <div class="card-header">
+            <div class="card-title">🔍 Cleaning Suggestions</div>
+            <button class="btn xs ai-btn" onclick="loadAISuggestions()">Analyze →</button>
+          </div>
+          <div id="ai-suggestions" style="display:flex;flex-direction:column;gap:8px">
+            <div style="color:var(--text3);font-family:var(--mono);font-size:12px">Click "Analyze" for AI-powered suggestions</div>
+          </div>
+        </div>
+        <!-- DATASET EXPLANATION -->
+        <div class="ai-card">
+          <div class="card-header">
+            <div class="card-title">📋 Dataset Explanation</div>
+            <button class="btn xs ai-btn" onclick="loadAIExplanation()">Explain →</button>
+          </div>
+          <div id="ai-explanation" style="font-family:var(--mono);font-size:12px;color:var(--text3)">
+            Click "Explain" to understand your data
+          </div>
+        </div>
+      </div>
+
+      <!-- BUSINESS INSIGHTS -->
+      <div class="ai-card" style="margin-top:12px">
+        <div class="card-header">
+          <div><div class="card-title">💼 Business Insights</div><div class="card-sub">AI generates role-specific actionable insights</div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <select id="insights-role" style="padding:4px 8px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--r)">
+              <option value="data analyst">Data Analyst</option>
+              <option value="data engineer">Data Engineer</option>
+              <option value="business analyst">Business Analyst</option>
+              <option value="market researcher">Market Researcher</option>
+              <option value="HR manager">HR Manager</option>
+              <option value="sales manager">Sales Manager</option>
+              <option value="product manager">Product Manager</option>
+            </select>
+            <button class="btn xs ai-btn" onclick="loadBusinessInsights()">Generate →</button>
+          </div>
+        </div>
+        <div id="ai-insights-content" style="font-size:13px;color:var(--text2);line-height:1.8">
+          Select your role and click "Generate" for tailored insights
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: VISUALIZE -->
+    <div class="panel" id="panel-visualize">
+      <div class="section-title">Data Visualization</div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Chart Builder</div></div>
+        <div class="chart-controls">
+          <div class="form-group" style="min-width:140px"><label class="form-label">Chart Type</label>
+            <select id="chart-type" onchange="buildChart()">
+              <option value="bar">Bar</option><option value="horizontalBar">H-Bar</option>
+              <option value="line">Line</option><option value="pie">Pie</option>
+              <option value="doughnut">Doughnut</option><option value="scatter">Scatter</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:150px"><label class="form-label">X Axis</label><select id="chart-x" onchange="buildChart()"></select></div>
+          <div class="form-group" style="min-width:150px"><label class="form-label">Y Axis</label><select id="chart-y" onchange="buildChart()"></select></div>
+          <div class="form-group" style="min-width:130px"><label class="form-label">Aggregation</label>
+            <select id="chart-agg" onchange="buildChart()"><option value="sum">SUM</option><option value="avg">AVG</option><option value="count">COUNT</option><option value="max">MAX</option><option value="min">MIN</option></select>
+          </div>
+          <button class="btn primary" onclick="buildChart()">Render →</button>
+        </div>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="chart-wrap" style="height:420px"><canvas id="main-chart"></canvas></div>
+        <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center">
+          <button class="btn xs ai-btn" id="btn-explain-chart" onclick="explainCurrentChart()">🤖 Explain this chart</button>
+          <span style="font-size:11px;color:var(--text3)">Gemini will interpret what this chart means for your business</span>
+        </div>
+      </div>
+      <div id="chart-explanation" style="display:none"></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Descriptive Statistics</div></div>
+        <div id="stats-table" class="tbl-wrap"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: PIPELINE -->
+    <div class="panel" id="panel-pipeline">
+      <div class="section-title">Automation Pipeline</div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Pipeline Steps</div><span id="pipe-count" class="badge gray">0</span></div>
+          <div class="pipeline" id="pipeline-steps"><div style="color:var(--text3);font-family:var(--mono);font-size:12px">Load data and apply operations to see steps.</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Data Quality Score</div></div>
+          <div id="quality-score"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Generated Python Script</div><div class="card-sub">pandas pipeline — copy & run</div></div><button class="btn xs" onclick="copyCode('python-code')">Copy</button></div>
+        <div class="code-block"><pre id="python-code" style="white-space:pre-wrap"></pre></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Generated SQL Script</div></div><button class="btn xs" onclick="copyCode('sql-code')">Copy</button></div>
+        <div class="code-block"><pre id="sql-code" style="white-space:pre-wrap"></pre></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Generated Excel VBA Macro</div></div><button class="btn xs" onclick="copyCode('vba-code')">Copy</button></div>
+        <div class="code-block"><pre id="vba-code" style="white-space:pre-wrap"></pre></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="sb-item"><div class="sb-dot"></div>Ready</div>
+  <div class="sb-item" id="sb-rows">Rows: 0</div>
+  <div class="sb-item" id="sb-cols">Cols: 0</div>
+  <div class="sb-item" id="sb-ops">Ops: 0</div>
+  <div class="sb-item" style="margin-left:auto;color:var(--text3)">DataForge Pro v2.0 · Production</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notify"></div>
+
+<!-- JS MODULES -->
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/cleaning.js"></script>
+<script src="js/transform.js"></script>
+<script src="js/sql.js"></script>
+<script src="js/visualize.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/crud.js"></script>
+<script src="js/pipeline.js"></script>
+<script src="js/export.js"></script>
+</body>
+</html>

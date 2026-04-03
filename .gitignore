@@ -1,0 +1,31 @@
+# Environment & secrets
+.env
+backend/.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+backend/venv/
+*.egg-info/
+dist/
+build/
+
+# Uploads
+uploads/
+backend/uploads/*.csv
+backend/uploads/*.xlsx
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node (if added later)
+node_modules/

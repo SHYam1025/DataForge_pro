@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pandas
+openpyxl
+duckdb
+python-multipart
+python-dotenv
+groq
+numpy
+scipy
+requests
