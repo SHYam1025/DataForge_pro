@@ -14,6 +14,11 @@
   <em>Production-grade data platform with Google Gemini AI for intelligent insights</em>
 </p>
 
+<p align="center">
+  <img src="assets/dashboard.png" alt="DataForge Pro Dashboard" width="800">
+</p>
+
+
 > 🤖 **Chat with your data in plain English** — Gemini AI explains what your data means, what's wrong with it, and exactly what to do next.
 
 ---
@@ -36,6 +41,11 @@
 | 📈 **Data Profiling** | Semantic type detection, null analysis, quality scoring |
 | 📝 **Code Generation** | Auto-generate Python (Pandas), SQL, Excel VBA scripts |
 | ⬇ **Multi-format Export** | CSV, Excel, JSON |
+
+<p align="center">
+  <img src="assets/cleaning.png" alt="DataForge Pro Cleaning Engine" width="800">
+</p>
+
 
 ---
 
@@ -96,8 +106,8 @@ DataForge_pro/
 
 ### 1. Clone & Setup
 ```bash
-git clone https://github.com/SHYam1025/DataForge-Pro.git
-cd DataForge-Pro
+git clone https://github.com/SHYam1025/DataForge_pro.git
+cd DataForge_pro
 ```
 
 ### 2. Backend Setup
