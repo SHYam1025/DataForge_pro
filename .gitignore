@@ -1,31 +1,52 @@
 # Environment & secrets
 .env
+.env.*
 backend/.env
+backend/.env.*
 
 # Python
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
+.Python
+env/
 venv/
+.venv/
 backend/venv/
+backend/.venv/
 *.egg-info/
+.egg
 dist/
 build/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
 # Uploads
 uploads/
-backend/uploads/*.csv
-backend/uploads/*.xlsx
+backend/uploads/*
+!backend/uploads/.gitkeep
 
 # OS
 .DS_Store
+.DS_Store?
+._*
 Thumbs.db
+desktop.ini
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
 # Node (if added later)
 node_modules/
+
+# Logs
+*.log
+
